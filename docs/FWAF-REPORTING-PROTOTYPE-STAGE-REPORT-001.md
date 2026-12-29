@@ -15,7 +15,7 @@ Build a synthetic-only reporting-contract prototype to demonstrate structured wo
 
 - fwaf_prototype/fwaf_report.py — standard-library event parser, validator, deterministic serializer, manifest generator, and report generator.
 - fwaf_prototype/fixtures/synthetic_run.json — synthetic illustrative fixture.
-- fwaf_prototype/tests/test_fwaf_report.py — 18 unit tests.
+- fwaf_prototype/tests/test_fwaf_report.py — 22 unit tests.
 - .github/workflows/fwaf-reporting-prototype.yml — manual-only workflow_dispatch on ubuntu-24.04.
 - fwaf_prototype/README.md — usage and limitations.
 - fwaf_prototype/SECURITY-BOUNDARIES.md — safety boundary and fail-closed rules.
@@ -43,7 +43,7 @@ Build a synthetic-only reporting-contract prototype to demonstrate structured wo
 
 ## Runtime status
 
-- 18 tests are authored.
+- 22 tests are authored.
 - The workflow has not been dispatched in this stage.
 - Test pass/fail results are therefore NOT YET VERIFIED.
 - No event, manifest or report from an actual GitHub runner execution is claimed.

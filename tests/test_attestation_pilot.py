@@ -23,6 +23,19 @@ def verify_authority(authority_source: str | None) -> bool:
     return bool(authority_source and authority_source != "PILOT-TEST-AUTHORITY-NONE")
 
 
+def verify_artifact_binding(document: bytes, declared_digest: str) -> bool:
+    return sha256(document) == declared_digest
+
+
+def key_is_accepted(fingerprint: str, registry: dict[str, str]) -> bool:
+    return registry.get(fingerprint) == "VALID"
+
+
+def identity_status_from_account_attribution(account_login: str | None) -> str:
+    """GitHub account attribution alone never establishes civil identity."""
+    return "IDENTITY NOT INDEPENDENTLY VERIFIED" if account_login else "NO ACCOUNT ATTRIBUTION"
+
+
 def validate_event(
     *,
     event_id: str,
@@ -179,7 +192,8 @@ class AttestationPilotTests(unittest.TestCase):
         original = b"synthetic dummy document v0.1\n"
         replacement = b"synthetic dummy document replaced\n"
         declared_digest = sha256(original)
-        self.assertNotEqual(declared_digest, sha256(replacement))
+        self.assertTrue(verify_artifact_binding(original, declared_digest))
+        self.assertFalse(verify_artifact_binding(replacement, declared_digest))
 
     def test_T04_different_public_key_cannot_verify_signature(self):
         self.assertFalse(self._verify(self.other_home, self.other_env, self.payload_path, self.signature_path))
@@ -222,8 +236,9 @@ class AttestationPilotTests(unittest.TestCase):
 
     def test_T09_revoked_key_is_rejected_by_test_registry(self):
         test_key_registry = {self.fingerprint: "REVOKED"}
-        self.assertEqual(test_key_registry[self.fingerprint], "REVOKED")
-        self.assertNotEqual(test_key_registry[self.fingerprint], "VALID")
+        self.assertFalse(key_is_accepted(self.fingerprint, test_key_registry))
+        test_key_registry[self.fingerprint] = "VALID"
+        self.assertTrue(key_is_accepted(self.fingerprint, test_key_registry))
 
     def test_T10_missing_authority_source_fails_validation(self):
         now = datetime.now(timezone.utc)
@@ -257,10 +272,8 @@ class AttestationPilotTests(unittest.TestCase):
         self.assertFalse(self._verify(self.gpg_home, self.env, crlf, self.signature_path))
 
     def test_T15_github_account_attribution_is_not_identity_proof(self):
-        identity_status = "SYNTHETIC TEST SUBJECT — NO IDENTITY CLAIM"
-        account_attribution_is_identity_proof = False
-        self.assertEqual(identity_status, "SYNTHETIC TEST SUBJECT — NO IDENTITY CLAIM")
-        self.assertFalse(account_attribution_is_identity_proof)
+        identity_status = identity_status_from_account_attribution("forgeblueai")
+        self.assertEqual(identity_status, "IDENTITY NOT INDEPENDENTLY VERIFIED")
 
 
 if __name__ == "__main__":

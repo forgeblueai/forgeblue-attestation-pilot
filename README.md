@@ -1,38 +1,36 @@
 # forgeblue-attestation-pilot
 
-Synthetic-only test harness for the ForgeBlue internal attestation pilot. It contains no real identities, keys, governance records, or secrets.
+Public synthetic-only test repository for bounded, non-operative prototypes.
 
-## Current status
+## Original attestation pilot
 
-- Preparation branch: `pilot/prepare-synthetic-harness-v0.1`
-- Execution: NOT RUN
-- Workflow: manual dispatch only
-- Test suite: 15 synthetic test cases
-- Runtime target: standard GitHub-hosted `ubuntu-24.04` runner
-- No local laptop execution is required.
-
-## Contents
-
-- `tests/test_attestation_pilot.py`: synthetic OpenPGP and validation tests.
-- `.github/workflows/synthetic-attestation-pilot.yml`: manually triggered workflow.
-- `PILOT-BOUNDARIES.md`: data and authority boundaries.
-- `SECURITY-REVIEW.md`: static pre-execution review and known limitations.
-
-## Safety semantics
-
-A valid signature does not establish civil identity, authority, ownership, legal capacity, or organizational approval. The test payload intentionally uses `PILOT-TEST-AUTHORITY-NONE` and must remain unauthorized.
-
-The temporary test key is generated inside a temporary GnuPG home during the test process. It is not uploaded as an artifact. Do not add real keys, secrets, identity documents, private governance files, or credentials to this repository.
-
-## Running
-
-The workflow is configured for `workflow_dispatch` only. Do not add automatic push, pull-request, schedule, or release triggers without a separate security review and explicit authorization.
-
-The test suite has not yet been executed. Static review is not proof that the runner environment or all tests behave as expected.
-
+- The original synthetic OpenPGP pilot workflow is manual-dispatch only.
+- Runtime run 52561399319 completed successfully on 2026-12-29.
+- All 15 original attestation tests passed.
+- This result is a synthetic proof-of-concept only; it does not prove identity, authority, ownership, legal capacity, or organizational approval.
+- The original static security review predates that run and should be read with its historical scope.
 
 ## FWAF reporting-contract prototype
 
-A separate synthetic-only reporting prototype is being prepared under `fwaf_prototype/`. It validates a minimal event contract and generates an event JSON file, SHA-256 evidence manifest, and Markdown report. Its dedicated workflow is manual-only at `.github/workflows/fwaf-reporting-prototype.yml`; it uses read-only permissions and does not upload artifacts. The prototype is not production-ready and does not grant authorization. See `fwaf_prototype/README.md`, `fwaf_prototype/SECURITY-BOUNDARIES.md`, and `docs/FWAF-REPORTING-PROTOTYPE-STAGE-REPORT-001.md`.
+A separate synthetic-only reporting prototype is being prepared under fwaf_prototype/. It validates a minimal event contract and generates an event JSON file, SHA-256 evidence manifest, and Markdown report.
 
-The reporting-prototype workflow has not yet been dispatched; its 18 test cases are authored but runtime results are not verified.
+- Dedicated workflow: .github/workflows/fwaf-reporting-prototype.yml
+- Trigger: workflow_dispatch only.
+- Runner: standard ubuntu-24.04 hosted runner.
+- Permissions: contents: read.
+- Checkout Action: pinned by full commit SHA; persist-credentials disabled.
+- No secrets references, OIDC, cross-repository access, external calls, or artifact upload.
+- 22 unit tests are authored but have not yet been run in this stage.
+- Draft PR #2 is open and unmerged.
+
+See fwaf_prototype/README.md, fwaf_prototype/SECURITY-BOUNDARIES.md, and docs/FWAF-REPORTING-PROTOTYPE-STAGE-REPORT-001.md.
+
+## Global safety semantics
+
+This repository is not a governance system, identity service, approval engine, key registry, or production verifier. No real identity data, real signing keys, credentials, private Governance documents, customer data, or production data may be added.
+
+A valid signature, event, report, or digest does not establish civil identity, authority, ownership, legal capacity, or organizational approval. The prototypes do not authorize real key enrollment, signing, Charter adoption, delegation, production integration, or FADM release.
+
+## Running
+
+Both workflows are manual-dispatch only. Do not add push, pull_request, schedule, release, or other automatic triggers without separate security review and explicit authorization. Generated FWAF output is printed to the run log and is not uploaded as an artifact.

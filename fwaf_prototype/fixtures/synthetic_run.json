@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.1",
+  "event_id": "FWAF-SYNTH-RUN-0001",
+  "event_type": "workflow.completed",
+  "occurred_at": "2026-12-29T12:00:00Z",
+  "workflow": {"workflow_id": "FWAF-REPORTING-CONTRACT-PROTOTYPE", "version": "0.1", "run_id": "SYNTHETIC-RUN-0001"},
+  "source": {"repository": "forgeblueai/forgeblue-attestation-pilot", "commit_sha": "7ffd6d8bdbac07c9a4ef61a7729a8b7a84b61f9d"},
+  "trigger": {"event": "workflow_dispatch", "actor": "synthetic-actor"},
+  "policy": {"policy_id": "FWAF-SYNTHETIC-POLICY-001", "risk_tier": "W1", "decision": "ALLOW"},
+  "execution": {"outcome": "PASS", "started_at": "2026-12-29T11:59:55Z", "completed_at": "2026-12-29T12:00:00Z", "duration_seconds": 5},
+  "evidence": [
+    {"evidence_id": "EVID-SYNTH-001", "name": "unit-test-summary.txt", "media_type": "text/plain", "content": "synthetic test result: 12 passed; 0 failed"},
+    {"evidence_id": "EVID-SYNTH-002", "name": "policy-evaluation.json", "media_type": "application/json", "content": "{\"decision\":\"ALLOW\",\"risk_tier\":\"W1\",\"fixture\":\"synthetic\"}"}
+  ],
+  "boundary": {"data_classification": "SYNTHETIC", "external_side_effects": false, "secrets_used": false}
+}

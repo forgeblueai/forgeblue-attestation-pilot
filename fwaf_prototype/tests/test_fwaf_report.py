@@ -11,7 +11,7 @@ class ReportingContractTests(unittest.TestCase):
     def test_04_non_finite_numbers_are_rejected(self):
         with self.assertRaises(ContractError): strict_loads(b'{"value":NaN}')
     def test_05_invalid_utf8_is_rejected(self):
-        with self.assertRaises(ContractError): strict_loads(b'{"x":"\\xff"}')
+        with self.assertRaises(ContractError): strict_loads(bytes([123,34,120,34,58,34,255,34,125]))
     def test_06_unknown_top_level_field_is_rejected(self):
         event=fixture(); event["unexpected"]=True
         with self.assertRaises(ContractError): validate_event(event)
@@ -51,4 +51,20 @@ class ReportingContractTests(unittest.TestCase):
         with self.assertRaises(ContractError): validate_event(event)
     def test_18_report_generation_is_deterministic_for_fixed_time(self):
         event=fixture(); self.assertEqual(build_outputs(event,"2026-12-29T12:01:00Z"),build_outputs(event,"2026-12-29T12:01:00Z"))
+    def test_19_oversized_input_is_rejected(self):
+        with self.assertRaises(ContractError):
+            strict_loads(b" " * 65537)
+
+    def test_20_nested_duplicate_json_keys_are_rejected(self):
+        with self.assertRaises(ContractError):
+            strict_loads(b'{"outer":{"x":1,"x":2}}')
+
+    def test_21_non_string_outcome_is_rejected_cleanly(self):
+        event=fixture(); event["execution"]["outcome"]=[]
+        with self.assertRaises(ContractError): validate_event(event)
+
+    def test_22_duration_mismatch_is_rejected(self):
+        event=fixture(); event["execution"]["duration_seconds"]=4
+        with self.assertRaises(ContractError): validate_event(event)
+
 if __name__=="__main__": unittest.main()

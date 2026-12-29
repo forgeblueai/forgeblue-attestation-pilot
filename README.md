@@ -29,3 +29,10 @@ The temporary test key is generated inside a temporary GnuPG home during the tes
 The workflow is configured for `workflow_dispatch` only. Do not add automatic push, pull-request, schedule, or release triggers without a separate security review and explicit authorization.
 
 The test suite has not yet been executed. Static review is not proof that the runner environment or all tests behave as expected.
+
+
+## FWAF reporting-contract prototype
+
+A separate synthetic-only reporting prototype is being prepared under `fwaf_prototype/`. It validates a minimal event contract and generates an event JSON file, SHA-256 evidence manifest, and Markdown report. Its dedicated workflow is manual-only at `.github/workflows/fwaf-reporting-prototype.yml`; it uses read-only permissions and does not upload artifacts. The prototype is not production-ready and does not grant authorization. See `fwaf_prototype/README.md`, `fwaf_prototype/SECURITY-BOUNDARIES.md`, and `docs/FWAF-REPORTING-PROTOTYPE-STAGE-REPORT-001.md`.
+
+The reporting-prototype workflow has not yet been dispatched; its 18 test cases are authored but runtime results are not verified.

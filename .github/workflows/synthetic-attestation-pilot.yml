@@ -1,0 +1,36 @@
+name: Synthetic Attestation Pilot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: synthetic-attestation-pilot
+  cancel-in-progress: true
+
+jobs:
+  synthetic-tests:
+    name: Run synthetic-only tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 --version
+          gpg --version | sed -n '1p'
+
+      - name: Run synthetic attestation tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p 'test_*.py' -v

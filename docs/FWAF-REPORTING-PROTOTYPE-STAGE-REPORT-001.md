@@ -3,8 +3,10 @@
 - Stage: FWAF-REPORTING-PROTOTYPE-001
 - Version: 0.1
 - Date: 2026-12-29
-- Status: PREPARED — RUNTIME EXECUTION NOT YET VERIFIED
-- Branch: prototype/fwaf-reporting-contract-v0.1
+- Status: MERGED TO MAIN — RUNTIME EXECUTION NOT YET VERIFIED
+- Merged to: main
+- PR: https://github.com/forgeblueai/forgeblue-attestation-pilot/pull/2
+- Merge commit: 85ebda7756b14a6e070a60dff984d255ea8d4f1f
 - Repository: forgeblueai/forgeblue-attestation-pilot
 
 ## Scope
@@ -44,6 +46,7 @@ Build a synthetic-only reporting-contract prototype to demonstrate structured wo
 ## Runtime status
 
 - 22 tests are authored.
+- PR #2 was squash-merged to main after explicit Owner approval.
 - The workflow has not been dispatched in this stage.
 - Test pass/fail results are therefore NOT YET VERIFIED.
 - No event, manifest or report from an actual GitHub runner execution is claimed.
@@ -63,4 +66,4 @@ No existing Workflow was edited. No automatic trigger was added. No secrets, set
 
 ## Next gate
 
-Review PR #2 first. GitHub requires a workflow_dispatch workflow to exist on the default branch. Merge PR #2 to main only after explicit approval; then manually dispatch the FWAF Synthetic Reporting Prototype workflow from Actions. Inspect the 22 test results and generated report/manifest from the run log. Any expansion beyond synthetic W0/W1 data requires a separate design and approval.
+PR #2 is merged and the workflow is now on main. The available GitHub connection does not expose a workflow-dispatch operation; manually dispatch the FWAF Synthetic Reporting Prototype workflow from Actions. Inspect the 22 test results and generated report/manifest from the run log. Inspect the 22 test results and generated report/manifest from the run log. Any expansion beyond synthetic W0/W1 data requires a separate design and approval.

@@ -20,8 +20,8 @@ A separate synthetic-only reporting prototype is being prepared under fwaf_proto
 - Permissions: contents: read.
 - Checkout Action: pinned by full commit SHA; persist-credentials disabled.
 - No secrets references, OIDC, cross-repository access, external calls, or artifact upload.
-- 22 unit tests are authored but have not yet been run in this stage.
-- Draft PR #2 is open and unmerged.
+- 22 unit tests are authored; runtime execution remains pending.
+- PR #2 was squash-merged into main; merge commit: `85ebda7756b14a6e070a60dff984d255ea8d4f1f`. The workflow is now present on the default branch.
 
 See fwaf_prototype/README.md, fwaf_prototype/SECURITY-BOUNDARIES.md, and docs/FWAF-REPORTING-PROTOTYPE-STAGE-REPORT-001.md.
 

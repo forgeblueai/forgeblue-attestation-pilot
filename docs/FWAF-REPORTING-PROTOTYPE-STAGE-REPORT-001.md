@@ -63,4 +63,4 @@ No existing Workflow was edited. No automatic trigger was added. No secrets, set
 
 ## Next gate
 
-Review the code and workflow, then manually dispatch the FWAF Synthetic Reporting Prototype workflow on main after the PR is merged or on the prototype branch. Inspect the 18 test results and generated report/manifest from the run log. Any expansion beyond synthetic W0/W1 data requires a separate design and approval.
+Review the code and workflow, then manually dispatch the FWAF Synthetic Reporting Prototype workflow on main after the PR is merged or on the prototype branch. Inspect the 22 test results and generated report/manifest from the run log. Any expansion beyond synthetic W0/W1 data requires a separate design and approval.

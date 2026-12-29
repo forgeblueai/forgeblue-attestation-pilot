@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 --version
-          gpg --version | head -n 1
+          gpg --version | sed -n '1p'
 
       - name: Run synthetic attestation tests
         shell: bash

@@ -73,9 +73,9 @@ def validate_event(event):
     if not isinstance(execution["outcome"],str) or execution["outcome"] not in OUTCOMES: raise ContractError("unsupported execution outcome")
     started=_valid_timestamp(execution["started_at"],"execution.started_at"); completed=_valid_timestamp(execution["completed_at"],"execution.completed_at")
     start_dt=datetime.strptime(started,"%Y-%m-%dT%H:%M:%SZ"); end_dt=datetime.strptime(completed,"%Y-%m-%dT%H:%M:%SZ")
-    if end_dt < start_dt or int((end_dt-start_dt).total_seconds()) != execution["duration_seconds"] if isinstance(execution["duration_seconds"],int) and not isinstance(execution["duration_seconds"],bool) else True: raise ContractError("execution timestamps and duration_seconds are inconsistent")
     duration=execution["duration_seconds"]
     if isinstance(duration,bool) or not isinstance(duration,int) or not 0<=duration<=300: raise ContractError("duration_seconds must be an integer from 0 to 300")
+    if end_dt < start_dt or int((end_dt-start_dt).total_seconds()) != duration: raise ContractError("execution timestamps and duration_seconds are inconsistent")
     if policy["decision"]!="ALLOW" and execution["outcome"]=="PASS": raise ContractError("non-ALLOW policy decision cannot produce PASS")
     boundary=event["boundary"]
     if not isinstance(boundary,dict) or set(boundary)!={"data_classification","external_side_effects","secrets_used"}: raise ContractError("boundary fields are invalid")

@@ -20,11 +20,13 @@ def _unique_object(pairs):
 def _reject_constant(value):
     raise ContractError(f"non-standard JSON constant is forbidden: {value}")
 def strict_loads(raw:bytes)->dict[str,Any]:
+    if len(raw) > 65536:
+        raise ContractError("input exceeds 64 KiB prototype limit")
     try:
         text=raw.decode("utf-8",errors="strict")
         if text.startswith("\ufeff"): raise ContractError("UTF-8 BOM is not allowed")
         value=json.loads(text,object_pairs_hook=_unique_object,parse_constant=_reject_constant)
-    except (UnicodeDecodeError,json.JSONDecodeError) as exc:
+    except (UnicodeDecodeError,json.JSONDecodeError,RecursionError) as exc:
         raise ContractError(f"invalid UTF-8 JSON: {exc}") from exc
     if not isinstance(value,dict): raise ContractError("event root must be a JSON object")
     return value
@@ -48,7 +50,7 @@ def validate_event(event):
     if set(event)!=TOP_LEVEL_KEYS: raise ContractError(f"top-level keys mismatch; missing={sorted(TOP_LEVEL_KEYS-set(event))}, unknown={sorted(set(event)-TOP_LEVEL_KEYS)}")
     if event["schema_version"]!="0.1": raise ContractError("unsupported schema_version")
     if not EVENT_ID.fullmatch(_require_string(event["event_id"],"event_id",80)): raise ContractError("event_id format is invalid")
-    if event["event_type"] not in EVENT_TYPES: raise ContractError("unsupported event_type")
+    if not isinstance(event["event_type"],str) or event["event_type"] not in EVENT_TYPES: raise ContractError("unsupported event_type")
     _valid_timestamp(event["occurred_at"],"occurred_at")
     workflow=event["workflow"]
     if not isinstance(workflow,dict) or set(workflow)!={"workflow_id","version","run_id"}: raise ContractError("workflow fields are invalid")
@@ -64,12 +66,14 @@ def validate_event(event):
     policy=event["policy"]
     if not isinstance(policy,dict) or set(policy)!={"policy_id","risk_tier","decision"}: raise ContractError("policy fields are invalid")
     _require_string(policy["policy_id"],"policy.policy_id",128)
-    if policy["risk_tier"] not in {"W0","W1"}: raise ContractError("prototype accepts only W0/W1 synthetic workloads")
-    if policy["decision"] not in {"ALLOW","DENY","REQUIRE_HUMAN_REVIEW"}: raise ContractError("unsupported policy decision")
+    if not isinstance(policy["risk_tier"],str) or policy["risk_tier"] not in {"W0","W1"}: raise ContractError("prototype accepts only W0/W1 synthetic workloads")
+    if not isinstance(policy["decision"],str) or policy["decision"] not in {"ALLOW","DENY","REQUIRE_HUMAN_REVIEW"}: raise ContractError("unsupported policy decision")
     execution=event["execution"]
     if not isinstance(execution,dict) or set(execution)!={"outcome","started_at","completed_at","duration_seconds"}: raise ContractError("execution fields are invalid")
-    if execution["outcome"] not in OUTCOMES: raise ContractError("unsupported execution outcome")
-    _valid_timestamp(execution["started_at"],"execution.started_at"); _valid_timestamp(execution["completed_at"],"execution.completed_at")
+    if not isinstance(execution["outcome"],str) or execution["outcome"] not in OUTCOMES: raise ContractError("unsupported execution outcome")
+    started=_valid_timestamp(execution["started_at"],"execution.started_at"); completed=_valid_timestamp(execution["completed_at"],"execution.completed_at")
+    start_dt=datetime.strptime(started,"%Y-%m-%dT%H:%M:%SZ"); end_dt=datetime.strptime(completed,"%Y-%m-%dT%H:%M:%SZ")
+    if end_dt < start_dt or int((end_dt-start_dt).total_seconds()) != execution["duration_seconds"] if isinstance(execution["duration_seconds"],int) and not isinstance(execution["duration_seconds"],bool) else True: raise ContractError("execution timestamps and duration_seconds are inconsistent")
     duration=execution["duration_seconds"]
     if isinstance(duration,bool) or not isinstance(duration,int) or not 0<=duration<=300: raise ContractError("duration_seconds must be an integer from 0 to 300")
     if policy["decision"]!="ALLOW" and execution["outcome"]=="PASS": raise ContractError("non-ALLOW policy decision cannot produce PASS")

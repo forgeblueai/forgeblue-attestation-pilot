@@ -22,19 +22,23 @@ jobs:
         run: |
           set -euo pipefail
           python3 --version
+          test -n "$GITHUB_REPOSITORY"
+          test -n "$GITHUB_RUN_ID"
+          test -n "$GITHUB_SHA"
       - name: Run reporting-contract tests
         shell: bash
         run: |
           set -euo pipefail
           python3 -m unittest discover -s fwaf_prototype/tests -p 'test_*.py' -v
-      - name: Generate synthetic event, evidence manifest, and report
+      - name: Generate runtime-bound report and publish step summary
         shell: bash
         run: |
           set -euo pipefail
           python3 fwaf_prototype/fwaf_report.py \
             --input fwaf_prototype/fixtures/synthetic_run.json \
             --output-dir "$RUNNER_TEMP/fwaf-report"
-          echo "----- report.md -----"
-          cat "$RUNNER_TEMP/fwaf-report/report.md"
+          cat "$RUNNER_TEMP/fwaf-report/report.md" >> "$GITHUB_STEP_SUMMARY"
           echo "----- manifest.json -----"
           cat "$RUNNER_TEMP/fwaf-report/manifest.json"
+          echo "----- output digests -----"
+          sha256sum "$RUNNER_TEMP/fwaf-report/"*
